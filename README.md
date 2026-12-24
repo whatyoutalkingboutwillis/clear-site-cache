@@ -35,9 +35,10 @@ clear-site-cache/
 ├── manifest.json      MV3, minimal permissions
 ├── background.js      service worker — performs the cache clears
 ├── popup.html/.css/.js  the toolbar panel
-└── lib/
-    ├── browser-api.js  cross-browser API shim
-    └── origins.js      origin math (scheme + host handling)
+├── lib/
+│   ├── browser-api.js  cross-browser API shim
+│   └── origins.js      origin math (scheme + host handling)
+└── tools/              verify.sh (gate) · load-test.mjs · make-icons.sh
 ```
 
 ## Install
