@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Clear Site Cache",
+  "version": "1.0.4",
+  "description": "Clear the browser cache for a whole site \u2014 every page, not just the one you are looking at. Nothing leaves the machine.",
+  "action": {
+    "default_title": "Clear this site's cache",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/black-16.png",
+      "48": "icons/black-48.png",
+      "128": "icons/black-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "optional_permissions": [
+    "browsingData",
+    "tabs"
+  ],
+  "icons": {
+    "16": "icons/black-16.png",
+    "48": "icons/black-48.png",
+    "128": "icons/black-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "clear-site-cache@raidel.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clear Site Cache</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <b id="site">…</b>
+    <span class="muted small" id="scope"></span>
+  </header>
+
+  <button id="go" class="primary">
+    <span class="ico" aria-hidden="true">⌫</span>
+    <span class="label"><b id="go-label">Clear this site's cache</b><span class="muted small" id="go-note">every page on it, then reload its tabs</span></span>
+  </button>
+
+  <label class="check" id="cookie-row" hidden>
+    <input type="checkbox" id="cookies">
+    <span><b>Also clear cookies</b><span class="muted small">signs you out of this site</span></span>
+  </label>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <div class="hint small muted" id="hint"></div>
+  <footer class="muted small">No network requests. The cache is cleared through the browser's own API.</footer>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
