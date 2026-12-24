@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Checks this extension before a browser can load it.
 #   tools/verify.sh   → exits 0 only when everything passes
+# Self-contained: the suites live in tests/ and their dev dependencies are
+# declared in package.json — a fresh clone needs no setup, this script installs
+# jsdom + ws on first run (node_modules is never committed).
 set -uo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-TESTS="$(cd "$SRC/../tests" && pwd)"
+TESTS="$SRC/tests"
 fail=0
 
 echo "── syntax ────────────────────────────────────────────"
@@ -24,6 +27,17 @@ assert "tabs" not in perms, "tabs must not be granted at install time"
 assert not m.get("host_permissions"), "this extension needs no host permissions"
 print("  ok    browsingData and tabs are optional; no host permissions")
 PY
+
+echo "── dependencies ──────────────────────────────────────"
+if [ -d "$SRC/node_modules/jsdom" ] && [ -d "$SRC/node_modules/ws" ]; then
+  echo "  ok    jsdom + ws present"
+elif ! command -v npm >/dev/null 2>&1; then
+  echo "  FAIL  npm not found — jsdom and ws are required by the suites"; fail=1
+elif out=$(cd "$SRC" && npm install --no-save --no-audit --no-fund 2>&1); then
+  echo "  ok    jsdom + ws installed (npm install --no-save)"
+else
+  echo "  FAIL  npm install"; printf '%s\n' "$out" | tail -5 | sed 's/^/        /'; fail=1
+fi
 
 echo "── unit suites ───────────────────────────────────────"
 if out=$(cd "$TESTS" && node test_origins.mjs 2>&1); then

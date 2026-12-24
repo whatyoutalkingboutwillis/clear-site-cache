@@ -12,15 +12,23 @@
  *
  *   node tools/load-test.mjs
  */
-import { spawn } from "node:child_process";
+import { spawn, execSync } from "node:child_process";
 import { mkdtempSync, rmSync, readFileSync, readdirSync, mkdirSync, copyFileSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { WebSocket } from "ws";
 
 const BIN = process.argv[2] || "vivaldi";
 const EXT = resolve(new URL("..", import.meta.url).pathname);
-const TESTS = resolve(join(EXT, "..", "tests"));
+const TESTS = resolve(join(EXT, "tests"));
+
+/* The CDP client below needs `ws`, which is never committed. Fetch it on
+ * demand (the same bootstrap as tools/verify.sh) so a fresh clone can run
+ * this directly without any setup. */
+if (!existsSync(join(EXT, "node_modules", "ws"))) {
+  console.log("installing test dependencies (ws)…");
+  execSync("npm install --no-save --no-audit --no-fund", { cwd: EXT, stdio: "inherit" });
+}
+const { WebSocket } = await import("ws");
 const PORT = 9491;
 const A = 8781, Bp = 8782;
 const LOG_A = "/tmp/csc-site-a.log", LOG_B = "/tmp/csc-site-b.log";

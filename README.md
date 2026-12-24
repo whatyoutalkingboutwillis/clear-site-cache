@@ -38,7 +38,11 @@ clear-site-cache/
 ├── lib/
 │   ├── browser-api.js  cross-browser API shim
 │   └── origins.js      origin math (scheme + host handling)
-└── tools/              verify.sh (gate) · load-test.mjs · make-icons.sh
+├── tests/
+│   ├── test_origins.mjs  unit suites (origins, popup flow, toolbar theme)
+│   └── cachefixture.py   cacheable fixture server used by the load test
+├── tools/              verify.sh (gate) · load-test.mjs · make-icons.sh
+└── package.json        dev-only test deps (jsdom, ws) — never shipped
 ```
 
 ## Install
@@ -50,6 +54,36 @@ No build step — it's plain files:
 3. **Load unpacked** → select this folder
 
 Works in Chrome, Edge, Brave and Vivaldi. After editing code, press the ↻ reload icon on the extensions page.
+
+## Tests
+
+Everything the tests need lives in this repo (`tests/` + the dev-only deps in
+`package.json`); `node_modules` is never committed. The gate installs `jsdom`
+and `ws` itself with `npm install --no-save` the first time it runs, so a fresh
+clone needs no setup:
+
+```bash
+bash tools/verify.sh
+```
+
+It checks the syntax, the manifest (permissions stay minimal), and the unit
+suites in `tests/test_origins.mjs` — origin/port/public-suffix math, the popup
+permission flow, and the toolbar-theme path — and exits 0 only when everything
+passes.
+
+The end-to-end load test drives a real headless Chromium browser (Vivaldi by
+default) against two local fixture servers and proves that clearing a site
+really drops that site's cache — and nothing else. It needs `python3` and a
+Chromium-family browser:
+
+```bash
+TMPDIR=/tmp node tools/load-test.mjs                  # Vivaldi is the default
+TMPDIR=/tmp node tools/load-test.mjs google-chrome    # or name another browser
+```
+
+It loads the extension into a throwaway profile, clicks the popup with a real
+trusted mouse event (so the permission grant is genuine), and inspects the
+fixture servers' request logs before and after.
 
 ## Privacy
 

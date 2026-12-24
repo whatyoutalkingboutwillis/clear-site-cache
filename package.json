@@ -1,0 +1,9 @@
+{
+  "name": "clear-site-cache",
+  "private": true,
+  "description": "Dev-only dependencies for the test gate (tools/verify.sh) and the CDP load test (tools/load-test.mjs). The extension itself has no build step and no runtime dependencies.",
+  "devDependencies": {
+    "jsdom": "^24.1.0",
+    "ws": "^8.18.0"
+  }
+}
